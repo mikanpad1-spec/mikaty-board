@@ -449,7 +449,17 @@ function renderSearch(){
 (function(){var seen={};EV.forEach(function(ev){var f=catOf(ev);if(seen[f])return;seen[f]=1;var o=el("option","",f);o.value=f;$("fmt").appendChild(o)})})();
 $("fmt").addEventListener("change",function(){fmt=this.value;renderSearch();renderSel();renderMonth();renderAll()});
 var IMG={},_imgReady=false,_imgP=null,_curEv=null;
-function loadIMG(){if(_imgP)return _imgP;_imgP=Promise.all([1,2,3,4,5,6].map(function(n){return new Promise(function(res){var s=document.createElement("script");s.src="imgdata"+n+".js";s.onload=s.onerror=function(){res()};document.head.appendChild(s)})})).then(function(){_imgReady=true;renderSearch();renderSel();renderMonth();renderAll();if(_curEv&&!$("ov").hidden)openDetail(_curEv)});return _imgP}
+var IMG_VER="20261202";
+function loadOneIMG(n,tries){
+  return new Promise(function(res){
+    var s=document.createElement("script");
+    s.src="imgdata"+n+".js?v="+IMG_VER;
+    s.onload=function(){res()};
+    s.onerror=function(){if(tries>0)setTimeout(function(){loadOneIMG(n,tries-1).then(res)},600);else res()};
+    document.head.appendChild(s);
+  });
+}
+function loadIMG(){if(_imgP)return _imgP;_imgP=Promise.all([1,2,3,4,5,6].map(function(n){return loadOneIMG(n,2)})).then(function(){_imgReady=true;renderSearch();renderSel();renderMonth();renderAll();if(_curEv&&!$("ov").hidden)openDetail(_curEv)});return _imgP}
 renderSearch();
 renderSel();renderMonth();renderAll();
 if(window.requestIdleCallback)requestIdleCallback(function(){loadIMG()},{timeout:3000});else setTimeout(loadIMG,1800);
