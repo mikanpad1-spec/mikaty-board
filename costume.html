@@ -79,7 +79,7 @@ details.seo summary{cursor:pointer;font-weight:700;color:var(--tx)}
 <div class="card ctrls">
 <input type="search" id="q" placeholder="名前で検索（ふりがな可）" autocomplete="off">
 <select id="catSel" aria-label="カテゴリ"></select>
-<select id="heroSel" aria-label="ヒーロー絞込み" style="display:none"></select>
+<select id="rankSel" aria-label="レア度" style="display:none"></select>
 <select id="fltSel" aria-label="絞込み"></select>
 <div class="help" id="helpTxt"></div>
 <div class="actions">
@@ -106,7 +106,7 @@ var LSKEY="costume-state-v1";
 var states={};
 try{var raw=localStorage.getItem(LSKEY);if(raw){states=JSON.parse(raw)||{}}else{states=JSON.parse(JSON.stringify(SEED))}}catch(e){states=JSON.parse(JSON.stringify(SEED))}
 function save(){try{localStorage.setItem(LSKEY,JSON.stringify(states))}catch(e){}}
-var cur="lord", cat="all", flt="all", query="", heroF="all";
+var cur="lord", cat="all", flt="all", query="", rankF="all";
 var loaded={};
 var FILES={lord:["costimg1.js"],skin:["costimg2.js","costimg3.js"],dai:["costimg4.js"]};
 function loadColl(c){if(loaded[c])return loaded[c];loaded[c]=new Promise(function(res){var fs=FILES[c],n=0;if(!fs.length){res();return}fs.forEach(function(f){var s=document.createElement("script");s.src=f+"?v="+COST_VER;s.onload=s.onerror=function(){if(++n===fs.length)res()};document.head.appendChild(s)})});return loaded[c]}
@@ -126,7 +126,7 @@ function matches(it){
     if(flt==="unowned"&&l!==0)return false;
     if(flt==="max"&&l!==5)return false;
   }
-  if(cur==="skin"&&heroF!=="all"&&it.hero!==heroF)return false;
+  if(cur==="skin"&&rankF!=="all"&&heroRank(it.hero)!==Number(rankF))return false;
   if(query){
     var q=kana(query);
     var hit=it.name.indexOf(query)>=0||(it.read&&it.read.indexOf(q)>=0)||(it.colorName&&(it.colorName.indexOf(query)>=0||(it.colorRead&&it.colorRead.indexOf(q)>=0)));
@@ -152,15 +152,15 @@ function render(){
   document.getElementById("sumSub").textContent=D.kind==="skin"?"カラー所持 "+sub+" 件":"⭐5（完凸） "+sub+" 件";
   document.getElementById("pbarFill").style.width=(D.items.length?owned/D.items.length*100:0)+"%";
   // selects
-  var cs=document.getElementById("catSel");var ch='<option value="all">全カテゴリ</option>';D.cats.forEach(function(c){ch+='<option value="'+esc(c)+'"'+(c===cat?" selected":"")+">"+esc(c)+"</option>"});cs.innerHTML=ch;cs.value=cat;
+  var cs=document.getElementById("catSel");cs.style.display=D.kind==="skin"?"none":"";var ch='<option value="all">カテゴリ：全カテゴリ</option>';D.cats.forEach(function(c){ch+='<option value="'+esc(c)+'"'+(c===cat?" selected":"")+">"+esc(c)+"</option>"});cs.innerHTML=ch;cs.value=cat;
   var fs=document.getElementById("fltSel");
-  var opts=D.kind==="skin"?[["all","全部"],["owned","所持のみ"],["unowned","未所持のみ"],["color","カラーのみ"]]:[["all","全部"],["owned","所持のみ"],["unowned","未所持のみ"],["max","⭐5のみ"]];
+  var opts=D.kind==="skin"?[["all","所持状況：全部"],["owned","所持のみ"],["unowned","未所持のみ"],["color","カラーのみ"]]:[["all","所持状況：全部"],["owned","所持のみ"],["unowned","未所持のみ"],["max","⭐5のみ"]];
   fs.innerHTML=opts.map(function(o){return '<option value="'+o[0]+'"'+(o[0]===flt?" selected":"")+">"+o[1]+"</option>"}).join("");fs.value=flt;
-  var hs=document.getElementById("heroSel");
-  if(D.kind==="skin"){hs.style.display="";var heroes=[];D.items.forEach(function(it){if(!heroes.includes(it.hero))heroes.push(it.hero)});heroes.sort(function(a,b){var d=heroRank(a)-heroRank(b);if(d)return d;return HERO_MIN[a]-HERO_MIN[b]});hs.innerHTML='<option value="all">全ヒーロー</option>'+heroes.map(function(h){return '<option value="'+esc(h)+'"'+(h===heroF?" selected":"")+">"+esc(h)+"</option>"}).join("");hs.value=heroF}
-  else{hs.style.display="none"}
+  var rs=document.getElementById("rankSel");
+  if(D.kind==="skin"){rs.style.display="";var RN=["不朽","神話","伝説","レア","精鋭・ノーマル"];rs.innerHTML='<option value="all">レア度：全て</option>'+RN.map(function(n,i){return '<option value="'+i+'"'+(String(i)===rankF?" selected":"")+">"+n+"</option>"}).join("");rs.value=rankF}
+  else{rs.style.display="none"}
   document.getElementById("q").placeholder=D.kind==="skin"?"名前・ヒーロー名で検索（ふりがな可）":"名前で検索（ふりがな可）";
-  document.getElementById("helpTxt").innerHTML=(D.kind==="skin"?"カードをタップするたびに切り替わります。母体／カラーがあるスキンは 未所持 → 母体 → カラー → 未所持、それ以外は 未所持 ⇔ 所持 です。":"カードをタップするたびに 未所持 → ⭐1 → ⭐2 → ⭐3 → ⭐4 → ⭐5 → 未所持 と切り替わります。")+"<br>※ 絞込み（検索・カテゴリ・状態）は画像出力にもそのまま反映されます。表示されているものだけが画像になります。";
+  document.getElementById("helpTxt").innerHTML=(D.kind==="skin"?"カードをタップするたびに切り替わります。母体／カラーがあるスキンは 未所持 → 母体 → カラー → 未所持、それ以外は 未所持 ⇔ 所持 です。":"カードをタップするたびに 未所持 → ⭐1 → ⭐2 → ⭐3 → ⭐4 → ⭐5 → 未所持 と切り替わります。")+"<br>※ 絞込み（検索・カテゴリ／レア度・所持状況）は画像出力にもそのまま反映されます。表示されているものだけが画像になります。";
   // grid
   var items=visibleItems();var gc=document.getElementById("gridCard");
   if(!window.COSTIMG||!items.every(function(it){return imgOf(it,lv(it))})){gc.innerHTML='<div class="empty">読み込み中…</div>';loadColl(cur).then(render);if(!items.length)gc.innerHTML='<div class="empty">表示できるアイテムがありません</div>';return}
@@ -181,9 +181,9 @@ function render(){
   if(openG)h+="</div>";
   gc.innerHTML=h;
 }
-document.getElementById("collTabs").addEventListener("click",function(e){var b=e.target.closest("[data-coll]");if(!b)return;cur=b.getAttribute("data-coll");cat="all";flt="all";heroF="all";document.getElementById("msgTxt").textContent="";render()});
+document.getElementById("collTabs").addEventListener("click",function(e){var b=e.target.closest("[data-coll]");if(!b)return;cur=b.getAttribute("data-coll");cat="all";flt="all";rankF="all";document.getElementById("msgTxt").textContent="";render()});
 document.getElementById("catSel").addEventListener("change",function(e){cat=e.target.value;render()});
-document.getElementById("heroSel").addEventListener("change",function(e){heroF=e.target.value;render()});
+document.getElementById("rankSel").addEventListener("change",function(e){rankF=e.target.value;render()});
 document.getElementById("fltSel").addEventListener("change",function(e){flt=e.target.value;render()});
 document.getElementById("q").addEventListener("input",function(e){query=e.target.value.trim();render()});
 document.getElementById("gridCard").addEventListener("click",function(e){
@@ -205,8 +205,9 @@ function makeGray(im){try{var c=document.createElement("canvas");c.width=im.widt
 function loadImg(src){return new Promise(function(res,rej){var im=new Image();im.onload=function(){res(im)};im.onerror=rej;im.src=src})}
 function exportPNG(items){
   var D=DATA[cur];
-  var catLabel=cat==="all"?"全カテゴリ":cat;
-  var fltLabel=document.getElementById("fltSel").selectedOptions[0].textContent;
+  var RN2=["不朽","神話","伝説","レア","精鋭・ノーマル"];
+  var catLabel=D.kind==="skin"?(rankF==="all"?"レア度：全て":"レア度："+RN2[Number(rankF)]):(cat==="all"?"全カテゴリ":cat);
+  var fltLabel=document.getElementById("fltSel").selectedOptions[0].textContent.replace("所持状況：","");
   var title=D.label+" "+catLabel+"（"+fltLabel+"）";
   var owned=items.filter(function(it){return lv(it)>0}).length;
   var sub=items.filter(function(it){var l=lv(it);return D.kind==="skin"?l===2:l===5}).length;
