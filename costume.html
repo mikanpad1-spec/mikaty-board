@@ -134,7 +134,7 @@ function matches(it){
 }
 function visibleItems(){return DATA[cur].items.filter(matches)}
 function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;")}
-function badge(it,l){var D=DATA[cur];if(l===0)return "";if(D.kind==="skin"){return l===2?'<span class="bdg color">カラー</span>':'<span class="bdg">母体</span>'}if(l===5)return '<span class="bdg max">⭐5</span>';return '<span class="bdg">⭐'+l+"</span>"}
+function badge(it,l){var D=DATA[cur];if(l===0)return "";if(D.kind==="skin"){if(l===2)return '<span class="bdg color">カラー</span>';return '<span class="bdg">'+(it.colorImg?"母体":"所持")+"</span>"}if(l===5)return '<span class="bdg max">⭐5</span>';return '<span class="bdg">⭐'+l+"</span>"}
 function starRow(l){var s="";for(var i=1;i<=5;i++)s+=i<=l?"★":'<span class="off">★</span>';return '<span class="stars">'+s+"</span>"}
 function render(){
   var D=DATA[cur];
@@ -214,7 +214,7 @@ function exportPNG(items){
       var l=lv(it);var cx=pad+(i%cols)*(cell+pad), cy=headH+Math.floor(i/cols)*(imgH+nameH+pad);
       g.fillStyle="#eef2f8";g.fillRect(cx,cy,cell,imgH);
       var im=imgs[i];if(im){var sc=Math.max(cell/im.width,imgH/im.height);var dw=im.width*sc,dh=im.height*sc;g.save();g.beginPath();g.rect(cx,cy,cell,imgH);g.clip();if(l===0){try{g.filter="grayscale(1) opacity(.55)"}catch(e){}}g.drawImage(im,cx+(cell-dw)/2,cy, dw,dh);g.restore();try{g.filter="none"}catch(e){}}
-      var bt=l===0?"未所持":(D.kind==="skin"?(l===2?"カラー":"母体"):(l===5?"⭐5":"⭐"+l));
+      var bt=l===0?"未所持":(D.kind==="skin"?(l===2?"カラー":(it.colorImg?"母体":"所持")):(l===5?"⭐5":"⭐"+l));
       g.font="700 17px sans-serif";var bw=g.measureText(bt).width+16;
       g.fillStyle=l===0?"#8a97ab":(D.kind==="skin"&&l===2?"#7b4fd0":(l===5?"#c9930a":"#2f6fd0"));
       g.beginPath();g.roundRect(cx+cell-bw-6,cy+6,bw,26,13);g.fill();
