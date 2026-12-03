@@ -133,7 +133,7 @@ function starRow(l){var s="";for(var i=1;i<=5;i++)s+=i<=l?"★":'<span class="of
 function render(){
   var D=DATA[cur];
   // tabs
-  var th="";Object.keys(DATA).forEach(function(k){th+='<button type="button" data-coll="'+k+'" class="'+(k===cur?"on":"")+'">'+DATA[k].label+"</button>"});
+  var th="";["lord","dai","skin"].forEach(function(k){th+='<button type="button" data-coll="'+k+'" class="'+(k===cur?"on":"")+'">'+DATA[k].label+"</button>"});
   document.getElementById("collTabs").innerHTML=th;
   // summary
   var owned=0,sub=0;D.items.forEach(function(it){var l=lv(it);if(l>0)owned++;if(D.kind==="skin"?l===2:l===5)sub++});
