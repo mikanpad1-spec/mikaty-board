@@ -59,6 +59,10 @@ select,input[type="search"]{width:100%;font:inherit;padding:10px 12px;border-rad
 details.seo{font-size:12.5px;color:var(--sub);line-height:1.8}
 details.seo summary{cursor:pointer;font-weight:700;color:var(--tx)}
 .credit{font-size:12px;color:var(--sub);line-height:1.8;text-align:center}
+#pvWrap{position:fixed;inset:0;z-index:7000;background:var(--scrim);display:flex;align-items:center;justify-content:center;padding:16px}
+#pvBox{background:var(--card);border:1px solid var(--line);border-radius:14px;max-width:560px;width:100%;max-height:92vh;display:flex;flex-direction:column;padding:12px;gap:10px}
+#pvImg{overflow:auto;border:1px solid var(--line);border-radius:10px}
+#pvImg img{width:100%;display:block}
 </style>
 <style>.hubnav{position:sticky;top:0;z-index:5000;display:flex;gap:6px;padding:8px 10px;background:var(--card);border-bottom:1px solid var(--line);font-family:"Zen Kaku Gothic New",-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif}.hubnav a{flex:1;text-align:center;padding:9px 4px;border-radius:9px;background:var(--sel);color:var(--sub);text-decoration:none;font-size:14px;font-weight:700;line-height:1.2}.hubnav a.on{background:var(--ac);color:#fff}.hubtheme{flex:none;margin-left:8px;background:var(--sel);color:var(--sub);border:1px solid var(--line);border-radius:10px;padding:0 12px;font:inherit;font-size:15px;cursor:pointer}</style><nav class="hubnav"><a href="./index.html">盤面</a><a href="./ice.html">氷晶</a><a href="./events.html">中国イベント</a><a href="./costume.html" class="on">所持管理</a><button type="button" id="themeBtn" class="hubtheme" aria-label="テーマ切り替え"></button></nav>
 </head>
@@ -89,6 +93,7 @@ details.seo summary{cursor:pointer;font-weight:700;color:var(--tx)}
 </details>
 <div class="credit">ぺんぎんなび！<br>製作者：みかてぃ（@m10k4_）</div>
 </div>
+<div id="pvWrap" hidden><div id="pvBox"><div style="font-weight:700">画像のプレビュー</div><div id="pvImg"><img id="pvPic" alt="所持状況の画像"></div><div class="help">このまま保存しますか？（iPhoneでは画像を長押しして「写真に保存」でも保存できます）</div><div class="actions"><button type="button" class="primary" id="pvSave">保存する</button><button type="button" id="pvClose">閉じる</button></div></div></div>
 <script>
 "use strict";
 var COST_VER="20261204";
@@ -185,7 +190,7 @@ document.getElementById("exportBtn").addEventListener("click",function(){
   var items=visibleItems();var msg=document.getElementById("msgTxt");
   if(!items.length){msg.textContent="表示中のアイテムがありません。条件を変えてから出力してください。";return}
   msg.textContent="画像を作成中…";
-  loadColl(cur).then(function(){return exportPNG(items)}).then(function(){msg.textContent=""}).catch(function(){msg.textContent="画像の作成に失敗しました。"});
+  loadColl(cur).then(function(){return exportPNG(items)}).then(function(b){msg.textContent="";if(b)showPreview(b)}).catch(function(){msg.textContent="画像の作成に失敗しました。"});
 });
 function loadImg(src){return new Promise(function(res,rej){var im=new Image();im.onload=function(){res(im)};im.onerror=rej;im.src=src})}
 function exportPNG(items){
@@ -219,9 +224,14 @@ function exportPNG(items){
       g.fillStyle="#52617a";g.font="13px sans-serif";
       g.fillText(it.hero?it.hero:(D.kind!=="skin"?"⭐".repeat(l):""),cx+2,cy+imgH+38);
     });
-    return new Promise(function(res){cv.toBlob(function(b){var a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="penginnavi-"+cur+"-"+Date.now()+".png";document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href)},4000);res()},"image/png")});
+    return new Promise(function(res){cv.toBlob(function(b){res(b)},"image/png")});
   });
 }
+var pvUrl=null;
+function showPreview(b){if(pvUrl)URL.revokeObjectURL(pvUrl);pvUrl=URL.createObjectURL(b);document.getElementById("pvPic").src=pvUrl;document.getElementById("pvWrap").hidden=false}
+document.getElementById("pvSave").addEventListener("click",function(){if(!pvUrl)return;var a=document.createElement("a");a.href=pvUrl;a.download="penginnavi-"+cur+"-"+Date.now()+".png";document.body.appendChild(a);a.click();a.remove();document.getElementById("pvWrap").hidden=true});
+document.getElementById("pvClose").addEventListener("click",function(){document.getElementById("pvWrap").hidden=true});
+document.getElementById("pvWrap").addEventListener("click",function(e){if(e.target===this)this.hidden=true});
 render();
 </script>
 <style>
