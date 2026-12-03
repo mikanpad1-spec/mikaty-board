@@ -59,7 +59,8 @@ select,input[type="search"]{width:100%;font:inherit;padding:10px 12px;border-rad
 details.seo{font-size:12.5px;color:var(--sub);line-height:1.8}
 details.seo summary{cursor:pointer;font-weight:700;color:var(--tx)}
 .credit{font-size:12px;color:var(--sub);line-height:1.8;text-align:center}
-#pvWrap{position:fixed;inset:0;z-index:7000;background:var(--scrim);display:flex;align-items:center;justify-content:center;padding:16px}
+#pvWrap{position:fixed;inset:0;z-index:7000;background:var(--scrim);display:none;align-items:center;justify-content:center;padding:16px}
+#pvWrap.show{display:flex}
 #pvBox{background:var(--card);border:1px solid var(--line);border-radius:14px;max-width:560px;width:100%;max-height:92vh;display:flex;flex-direction:column;padding:12px;gap:10px}
 #pvImg{overflow:auto;border:1px solid var(--line);border-radius:10px}
 #pvImg img{width:100%;display:block}
@@ -93,7 +94,7 @@ details.seo summary{cursor:pointer;font-weight:700;color:var(--tx)}
 </details>
 <div class="credit">ぺんぎんなび！<br>製作者：みかてぃ（@m10k4_）</div>
 </div>
-<div id="pvWrap" hidden><div id="pvBox"><div style="font-weight:700">画像のプレビュー</div><div id="pvImg"><img id="pvPic" alt="所持状況の画像"></div><div class="help">このまま保存しますか？（iPhoneでは画像を長押しして「写真に保存」でも保存できます）</div><div class="actions"><button type="button" class="primary" id="pvSave">保存する</button><button type="button" id="pvClose">閉じる</button></div></div></div>
+<div id="pvWrap"><div id="pvBox"><div style="font-weight:700">画像のプレビュー</div><div id="pvImg"><img id="pvPic" alt="所持状況の画像"></div><div class="help">このまま保存しますか？（iPhoneでは画像を長押しして「写真に保存」でも保存できます）</div><div class="actions"><button type="button" class="primary" id="pvSave">保存する</button><button type="button" id="pvClose">閉じる</button></div></div></div>
 <script>
 "use strict";
 var COST_VER="20261204";
@@ -228,10 +229,10 @@ function exportPNG(items){
   });
 }
 var pvUrl=null;
-function showPreview(b){if(pvUrl)URL.revokeObjectURL(pvUrl);pvUrl=URL.createObjectURL(b);document.getElementById("pvPic").src=pvUrl;document.getElementById("pvWrap").hidden=false}
-document.getElementById("pvSave").addEventListener("click",function(){if(!pvUrl)return;var a=document.createElement("a");a.href=pvUrl;a.download="penginnavi-"+cur+"-"+Date.now()+".png";document.body.appendChild(a);a.click();a.remove();document.getElementById("pvWrap").hidden=true});
-document.getElementById("pvClose").addEventListener("click",function(){document.getElementById("pvWrap").hidden=true});
-document.getElementById("pvWrap").addEventListener("click",function(e){if(e.target===this)this.hidden=true});
+function showPreview(b){if(pvUrl)URL.revokeObjectURL(pvUrl);pvUrl=URL.createObjectURL(b);document.getElementById("pvPic").src=pvUrl;document.getElementById("pvWrap").classList.add("show")}
+document.getElementById("pvSave").addEventListener("click",function(){if(!pvUrl)return;var a=document.createElement("a");a.href=pvUrl;a.download="penginnavi-"+cur+"-"+Date.now()+".png";document.body.appendChild(a);a.click();a.remove();document.getElementById("pvWrap").classList.remove("show")});
+document.getElementById("pvClose").addEventListener("click",function(){document.getElementById("pvWrap").classList.remove("show")});
+document.getElementById("pvWrap").addEventListener("click",function(e){if(e.target===this)this.classList.remove("show")});
 render();
 </script>
 <style>
