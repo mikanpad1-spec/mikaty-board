@@ -152,26 +152,29 @@ function render(){
   var opts=D.kind==="skin"?[["all","全部"],["owned","所持のみ"],["unowned","未所持のみ"],["color","カラーのみ"]]:[["all","全部"],["owned","所持のみ"],["unowned","未所持のみ"],["max","⭐5のみ"]];
   fs.innerHTML=opts.map(function(o){return '<option value="'+o[0]+'"'+(o[0]===flt?" selected":"")+">"+o[1]+"</option>"}).join("");fs.value=flt;
   document.getElementById("q").placeholder=D.kind==="skin"?"名前・ヒーロー名で検索（ふりがな可）":"名前で検索（ふりがな可）";
-  document.getElementById("helpTxt").textContent=D.kind==="skin"?"カードをタップするたびに切り替わります。母体／カラーがあるスキンは 未所持 → 母体 → カラー → 未所持、それ以外は 未所持 ⇔ 所持 です。":"カードをタップするたびに 未所持 → ⭐1 → ⭐2 → ⭐3 → ⭐4 → ⭐5 → 未所持 と切り替わります。";
+  document.getElementById("helpTxt").innerHTML=(D.kind==="skin"?"カードをタップするたびに切り替わります。母体／カラーがあるスキンは 未所持 → 母体 → カラー → 未所持、それ以外は 未所持 ⇔ 所持 です。":"カードをタップするたびに 未所持 → ⭐1 → ⭐2 → ⭐3 → ⭐4 → ⭐5 → 未所持 と切り替わります。")+"<br>※ 絞込み（検索・カテゴリ・状態）は画像出力にもそのまま反映されます。表示されているものだけが画像になります。";
   // grid
   var items=visibleItems();var gc=document.getElementById("gridCard");
   if(!window.COSTIMG||!items.every(function(it){return imgOf(it,lv(it))})){gc.innerHTML='<div class="empty">読み込み中…</div>';loadColl(cur).then(render);if(!items.length)gc.innerHTML='<div class="empty">表示できるアイテムがありません</div>';return}
   if(!items.length){gc.innerHTML='<div class="empty">表示できるアイテムがありません</div>';return}
-  var h="",lastCat=null;
+  if(cur==="skin"){
+    var ho={};DATA.skin.items.forEach(function(it){var n=parseInt(it.key.slice(5),10);if(!(it.hero in ho)||n<ho[it.hero])ho[it.hero]=n});
+    items=items.slice().sort(function(a,b){var d=ho[a.hero]-ho[b.hero];if(d)return d;return parseInt(a.key.slice(5),10)-parseInt(b.key.slice(5),10)});
+  }
+  var h="",lastG=null,openG=false;
+  function gkey(it){return cur==="skin"?it.hero:it.cat}
   items.forEach(function(it){
-    if(cat==="all"&&it.cat!==lastCat){lastCat=it.cat;h+='<div class="catT">'+esc(it.cat)+"</div><div class=\"grid\">"}
-    else if(cat!=="all"&&lastCat===null){lastCat=it.cat;h+='<div class="grid">'}
+    var g=gkey(it);
+    if(g!==lastG){if(openG)h+="</div>";lastG=g;if(cur==="skin"||cat==="all")h+='<div class="catT">'+esc(g)+"</div>";h+='<div class="grid">';openG=true}
     var l=lv(it);
     h+='<button type="button" class="ccard'+(l===0?" un":"")+((DATA[cur].kind!=="skin"&&l===5)?" max":"")+'" data-key="'+it.key+'">'
       +'<span class="im"><img alt="" src="'+imgOf(it,l)+'">'+badge(it,l)+"</span>"
       +'<span class="cname">'+esc(nameOf(it,l))+"</span>"
-      +(it.hero?'<span class="chero">'+esc(it.hero)+"</span>":"")
+      +(it.hero&&cur!=="skin"?'<span class="chero">'+esc(it.hero)+"</span>":"")
       +(DATA[cur].kind!=="skin"?starRow(l):"")
       +"</button>";
-    var next=items[items.indexOf(it)+1];
-    if(cat==="all"&&(!next||next.cat!==it.cat))h+="</div>";
   });
-  if(cat!=="all")h+="</div>";
+  if(openG)h+="</div>";
   gc.innerHTML=h;
 }
 document.getElementById("collTabs").addEventListener("click",function(e){var b=e.target.closest("[data-coll]");if(!b)return;cur=b.getAttribute("data-coll");cat="all";flt="all";document.getElementById("msgTxt").textContent="";render()});
@@ -222,8 +225,8 @@ function exportPNG(items){
       g.fillStyle="#1d2b45";g.font="700 16px sans-serif";
       var nm=nameOf(it,l);if(g.measureText(nm).width>cell-4){while(nm.length&&g.measureText(nm+"…").width>cell-4)nm=nm.slice(0,-1);nm+="…"}
       g.fillText(nm,cx+2,cy+imgH+20);
-      g.fillStyle="#52617a";g.font="13px sans-serif";
-      g.fillText(it.hero?it.hero:(D.kind!=="skin"?"⭐".repeat(l):""),cx+2,cy+imgH+38);
+      if(it.hero){g.fillStyle="#52617a";g.font="13px sans-serif";g.fillText(it.hero,cx+2,cy+imgH+38)}
+      else if(D.kind!=="skin"){g.fillStyle="#e69b00";g.font="700 17px sans-serif";g.fillText("★".repeat(l)+"☆".repeat(5-l),cx+2,cy+imgH+39)}
     });
     return new Promise(function(res){cv.toBlob(function(b){res(b)},"image/png")});
   });
