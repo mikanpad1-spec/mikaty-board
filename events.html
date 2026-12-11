@@ -137,6 +137,77 @@ padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-are
 <meta name="theme-color" content="#12161d" media="(prefers-color-scheme: dark)">
 </head><body>
 <style>.hubnav{position:sticky;top:0;z-index:5000;display:flex;gap:6px;padding:8px 10px;background:var(--card);border-bottom:1px solid var(--line);font-family:"Zen Kaku Gothic New",-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif}.hubnav a{flex:1;text-align:center;padding:9px 4px;border-radius:9px;background:var(--sel);color:var(--sub);text-decoration:none;font-size:14px;font-weight:700;line-height:1.2}.hubnav a.on{background:var(--ac);color:#fff}.hubtheme{flex:none;margin-left:8px;background:var(--sel);color:var(--sub);border:1px solid var(--line);border-radius:10px;padding:0 12px;font:inherit;font-size:15px;cursor:pointer}</style><nav class="hubnav"><a href="./index.html">盤面</a><a href="./ice.html">氷晶</a><a href="./events.html" class="on">中国イベント</a><a href="./costume.html">所持管理</a><button type="button" id="themeBtn" class="hubtheme" aria-label="テーマ切り替え"></button></nav>
+<!-- アンケート（お知らせ）: 中国情報鯖、中国スケジュールツールの有料化について -->
+<style>
+.pollCard{margin:10px;padding:12px 14px;background:var(--card);border:1px solid var(--line);border-radius:14px;font-family:"Zen Kaku Gothic New",-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;color:var(--tx)}
+.pollCard .pollHd{display:flex;align-items:center;gap:8px}
+.pollCard .pollTag{font-size:11px;font-weight:700;color:var(--ac);border:1px solid var(--ac);border-radius:999px;padding:1px 8px;line-height:1.6}
+.pollCard .pollX{margin-left:auto;border:none;background:none;color:var(--sub);font-size:18px;line-height:1;cursor:pointer;padding:2px 6px}
+.pollCard .pollQ{font-size:15px;font-weight:700;margin:8px 0 2px;line-height:1.5}
+.pollCard .pollSub{font-size:12px;color:var(--sub);margin:0 0 10px}
+.pollCard .pollBtns{display:grid;gap:8px}
+.pollCard .pollBtn{appearance:none;border:1px solid var(--line);background:var(--bg);color:var(--tx);border-radius:10px;padding:11px 12px;font-size:14px;font-weight:700;font-family:inherit;cursor:pointer;text-align:center}
+.pollCard .pollBtn:active{background:var(--sel)}
+.pollCard .pollBtn:disabled{opacity:.55;cursor:default}
+.pollCard .pollDone{font-size:14px;font-weight:700;margin:8px 0 2px}
+.pollCard .pollMine{font-size:12px;color:var(--sub);margin:0}
+.pollCard .pollErr{font-size:12px;color:var(--dn,#d6453d);margin:8px 0 0;display:none}
+</style>
+<div class="pollCard" id="pollCard" hidden>
+  <div class="pollHd"><span class="pollTag">📢 お知らせ</span><button type="button" class="pollX" id="pollClose" aria-label="閉じる">×</button></div>
+  <div id="pollBody"></div>
+</div>
+<script>
+(function(){
+  var API="https://penguinnavi-poll.mikanpad1.workers.dev";
+  var KEY="penguinnavi-poll-v1", DKEY="penguinnavi-poll-dismissed-v1";
+  var LABELS={a:"有料なら必要ない",b:"有料でも必要（月額300円程度）"};
+  var card=document.getElementById("pollCard"), body=document.getElementById("pollBody");
+  function ls(k){try{return localStorage.getItem(k)}catch(e){return null}}
+  function setLs(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+  if(ls(DKEY)==="1")return;
+  document.getElementById("pollClose").addEventListener("click",function(){
+    setLs(DKEY,"1");card.hidden=true;
+  });
+  function showDone(choice){
+    body.innerHTML='<p class="pollDone">投票ありがとうございました</p>'+
+      (choice&&LABELS[choice]?'<p class="pollMine">あなたの回答：'+LABELS[choice]+'</p>':'');
+    card.hidden=false;
+  }
+  function showOptions(){
+    body.innerHTML='<p class="pollQ">中国情報鯖、中国スケジュールツールの有料化について</p>'+
+      '<p class="pollSub">アンケートにご協力ください（1人1票）</p>'+
+      '<div class="pollBtns">'+
+      '<button type="button" class="pollBtn" data-choice="a">'+LABELS.a+'</button>'+
+      '<button type="button" class="pollBtn" data-choice="b">'+LABELS.b+'</button>'+
+      '</div><p class="pollErr" id="pollErr">送信に失敗しました。時間をおいてもう一度お試しください。</p>';
+    card.hidden=false;
+    var btns=body.querySelectorAll(".pollBtn");
+    btns.forEach(function(btn){
+      btn.addEventListener("click",function(){
+        btns.forEach(function(b){b.disabled=true});
+        fetch(API+"/vote",{method:"POST",headers:{"Content-Type":"application/json"},
+          body:JSON.stringify({choice:btn.getAttribute("data-choice")})})
+          .then(function(r){
+            if(r.ok||r.status===409){setLs(KEY,btn.getAttribute("data-choice"));showDone(btn.getAttribute("data-choice"));}
+            else{throw new Error("http "+r.status)}
+          })
+          .catch(function(){
+            btns.forEach(function(b){b.disabled=false});
+            document.getElementById("pollErr").style.display="block";
+          });
+      });
+    });
+  }
+  var mine=ls(KEY);
+  if(mine){showDone(mine);return;}
+  showOptions();
+  fetch(API+"/status").then(function(r){return r.json()}).then(function(d){
+    if(d&&d.voted&&!ls(KEY))showDone(null);
+  }).catch(function(){});
+})();
+</script>
+
 <div class="wrap">
 <h1>中国イベントカレンダー</h1>
 <div class="legend"><span class="mk"></span><span>赤いマークは実装済みのイベントです</span></div>
