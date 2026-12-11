@@ -145,6 +145,7 @@ padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-are
 .pollCard .pollX{margin-left:auto;border:none;background:none;color:var(--sub);font-size:18px;line-height:1;cursor:pointer;padding:2px 6px}
 .pollCard .pollQ{font-size:15px;font-weight:700;margin:8px 0 2px;line-height:1.5}
 .pollCard .pollSub{font-size:12px;color:var(--sub);margin:0 0 10px}
+.pollCard .pollNote{font-size:12px;color:var(--sub);margin:0 0 2px;line-height:1.6}
 .pollCard .pollBtns{display:grid;gap:8px}
 .pollCard .pollBtn{appearance:none;border:1px solid var(--line);background:var(--bg);color:var(--tx);border-radius:10px;padding:11px 12px;font-size:14px;font-weight:700;font-family:inherit;cursor:pointer;text-align:center}
 .pollCard .pollBtn:active{background:var(--sel)}
@@ -170,13 +171,13 @@ padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-are
     setLs(DKEY,"1");card.hidden=true;
   });
   function showDone(choice){
-    body.innerHTML='<p class="pollDone">投票ありがとうございました</p>'+
+    body.innerHTML='<p class="pollNote">もう中国情報鯖は一般公開する予定はありません</p><p class="pollDone">投票ありがとうございました</p>'+
       (choice&&LABELS[choice]?'<p class="pollMine">あなたの回答：'+LABELS[choice]+'</p>':'');
     card.hidden=false;
   }
   function showOptions(){
     body.innerHTML='<p class="pollQ">中国情報鯖、中国スケジュールツールの有料化について</p>'+
-      '<p class="pollSub">アンケートにご協力ください（1人1票）</p>'+
+      '<p class="pollNote">もう中国情報鯖は一般公開する予定はありません</p><p class="pollSub">アンケートにご協力ください（1人1票）</p>'+
       '<div class="pollBtns">'+
       '<button type="button" class="pollBtn" data-choice="a">'+LABELS.a+'</button>'+
       '<button type="button" class="pollBtn" data-choice="b">'+LABELS.b+'</button>'+
