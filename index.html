@@ -555,9 +555,14 @@ main>.honorPanel{grid-column:1/-1!important}
       (choice&&LABELS[choice]?'<p class="pollMine">あなたの回答：'+LABELS[choice]+'</p>':'');
     card.hidden=false;
   }
+  function showClosed(){
+    body.innerHTML='<p class="pollNote">もう中国情報鯖は一般公開する予定はありません</p>'+
+      '<p class="pollDone">アンケートは終了しました。ご協力ありがとうございました</p>';
+    card.hidden=false;
+  }
   function showOptions(){
     body.innerHTML='<p class="pollQ">中国情報鯖、中国スケジュールツールの有料化について</p>'+
-      '<p class="pollNote">もう中国情報鯖は一般公開する予定はありません</p><p class="pollSub">アンケートにご協力ください（1人1票）</p>'+
+      '<p class="pollNote">もう中国情報鯖は一般公開する予定はありません</p><p class="pollSub">アンケートにご協力ください（1人1票・12月13日24時まで）</p>'+
       '<div class="pollBtns">'+
       '<button type="button" class="pollBtn" data-choice="a">'+LABELS.a+'</button>'+
       '<button type="button" class="pollBtn" data-choice="b">'+LABELS.b+'</button>'+
@@ -571,6 +576,7 @@ main>.honorPanel{grid-column:1/-1!important}
           body:JSON.stringify({choice:btn.getAttribute("data-choice")})})
           .then(function(r){
             if(r.ok||r.status===409){setLs(KEY,btn.getAttribute("data-choice"));showDone(btn.getAttribute("data-choice"));}
+            else if(r.status===410){showClosed();}
             else{throw new Error("http "+r.status)}
           })
           .catch(function(){
@@ -584,7 +590,8 @@ main>.honorPanel{grid-column:1/-1!important}
   if(mine){showDone(mine);return;}
   showOptions();
   fetch(API+"/status").then(function(r){return r.json()}).then(function(d){
-    if(d&&d.voted&&!ls(KEY))showDone(null);
+    if(d&&d.closed&&!ls(KEY))showClosed();
+    else if(d&&d.voted&&!ls(KEY))showDone(null);
   }).catch(function(){});
 })();
 </script>
