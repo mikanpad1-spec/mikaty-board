@@ -542,27 +542,47 @@ main>.honorPanel{grid-column:1/-1!important}
 (function(){
   var API="https://penguinnavi-poll.mikanpad1.workers.dev";
   var KEY="penguinnavi-poll-v1", DKEY="penguinnavi-poll-dismissed-v1";
+  var KEY2="penguinnavi-poll2-v1", DKEY2="penguinnavi-poll2-dismissed-v1";
   var LABELS={a:"有料なら必要ない",b:"有料でも必要（月額300円程度）"};
+  var LABELS2={monthly:"月額300円",buyout:"買い切り800円"};
+  var DEADLINE1=Date.parse("2026-12-13T15:00:00Z"); // 12月13日24時 JST
+  var DEADLINE2=Date.parse("2026-12-20T15:00:00Z"); // 12月20日24時 JST
+  var NOTE='<p class="pollNote">もう中国情報鯖は一般公開する予定はありません</p>';
   var card=document.getElementById("pollCard"), body=document.getElementById("pollBody");
   function ls(k){try{return localStorage.getItem(k)}catch(e){return null}}
   function setLs(k,v){try{localStorage.setItem(k,v)}catch(e){}}
-  if(ls(DKEY)==="1")return;
+  var mine=ls(KEY), mine2=ls(KEY2), now=Date.now();
+  var dismissKey=(mine==="b")?DKEY2:DKEY;
   document.getElementById("pollClose").addEventListener("click",function(){
-    setLs(DKEY,"1");card.hidden=true;
+    setLs(dismissKey,"1");card.hidden=true;
   });
   function showDone(choice){
-    body.innerHTML='<p class="pollNote">もう中国情報鯖は一般公開する予定はありません</p><p class="pollDone">投票ありがとうございました</p>'+
+    body.innerHTML=NOTE+'<p class="pollDone">投票ありがとうございました</p>'+
       (choice&&LABELS[choice]?'<p class="pollMine">あなたの回答：'+LABELS[choice]+'</p>':'');
     card.hidden=false;
   }
-  function showClosed(){
-    body.innerHTML='<p class="pollNote">もう中国情報鯖は一般公開する予定はありません</p>'+
-      '<p class="pollDone">アンケートは終了しました。ご協力ありがとうございました</p>';
+  function showDone2(choice){
+    body.innerHTML='<p class="pollDone">投票ありがとうございました</p>'+
+      (choice&&LABELS2[choice]?'<p class="pollMine">あなたの回答：'+LABELS2[choice]+'</p>':'');
     card.hidden=false;
   }
+  function vote(path,choice,btns,onOk){
+    btns.forEach(function(b){b.disabled=true});
+    fetch(API+path,{method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({choice:choice})})
+      .then(function(r){
+        if(r.ok||r.status===409||r.status===410){onOk();}
+        else{throw new Error("http "+r.status)}
+      })
+      .catch(function(){
+        btns.forEach(function(b){b.disabled=false});
+        var e=document.getElementById("pollErr");
+        if(e)e.style.display="block";
+      });
+  }
   function showOptions(){
-    body.innerHTML='<p class="pollQ">中国情報鯖、中国スケジュールツールの有料化について</p>'+
-      '<p class="pollNote">もう中国情報鯖は一般公開する予定はありません</p><p class="pollSub">アンケートにご協力ください（1人1票・12月13日24時まで）</p>'+
+    body.innerHTML='<p class="pollQ">中国情報鯖、中国スケジュールツールの有料化について</p>'+NOTE+
+      '<p class="pollSub">アンケートにご協力ください（1人1票・12月13日24時まで）</p>'+
       '<div class="pollBtns">'+
       '<button type="button" class="pollBtn" data-choice="a">'+LABELS.a+'</button>'+
       '<button type="button" class="pollBtn" data-choice="b">'+LABELS.b+'</button>'+
@@ -571,26 +591,46 @@ main>.honorPanel{grid-column:1/-1!important}
     var btns=body.querySelectorAll(".pollBtn");
     btns.forEach(function(btn){
       btn.addEventListener("click",function(){
-        btns.forEach(function(b){b.disabled=true});
-        fetch(API+"/vote",{method:"POST",headers:{"Content-Type":"application/json"},
-          body:JSON.stringify({choice:btn.getAttribute("data-choice")})})
-          .then(function(r){
-            if(r.ok||r.status===409){setLs(KEY,btn.getAttribute("data-choice"));showDone(btn.getAttribute("data-choice"));}
-            else if(r.status===410){showClosed();}
-            else{throw new Error("http "+r.status)}
-          })
-          .catch(function(){
-            btns.forEach(function(b){b.disabled=false});
-            document.getElementById("pollErr").style.display="block";
-          });
+        var c=btn.getAttribute("data-choice");
+        vote("/vote",c,btns,function(){
+          setLs(KEY,c);mine=c;
+          if(c==="b"){dismissKey=DKEY2;showFollowUp();}
+          else showDone(c);
+        });
       });
     });
   }
-  var mine=ls(KEY);
-  if(mine){showDone(mine);return;}
+  function showFollowUp(){
+    body.innerHTML='<p class="pollNote">このアンケートは「有料でも必要」に投票してくださった方にのみ表示されています</p>'+
+      '<p class="pollQ">有料化する場合、料金はどちらがありがたいですか？</p>'+
+      '<p class="pollSub">アンケートにご協力ください（1人1票・12月20日24時まで）</p>'+
+      '<div class="pollBtns">'+
+      '<button type="button" class="pollBtn" data-choice="monthly">'+LABELS2.monthly+'</button>'+
+      '<button type="button" class="pollBtn" data-choice="buyout">'+LABELS2.buyout+'</button>'+
+      '</div><p class="pollErr" id="pollErr">送信に失敗しました。時間をおいてもう一度お試しください。</p>';
+    card.hidden=false;
+    var btns=body.querySelectorAll(".pollBtn");
+    btns.forEach(function(btn){
+      btn.addEventListener("click",function(){
+        var c=btn.getAttribute("data-choice");
+        vote("/vote2",c,btns,function(){setLs(KEY2,c);showDone2(c);});
+      });
+    });
+  }
+  if(mine==="b"){
+    if(ls(DKEY2)==="1")return;
+    if(mine2){showDone2(mine2);return;}
+    if(now>=DEADLINE2)return;
+    showFollowUp();return;
+  }
+  if(mine){ // a に投票済み
+    if(ls(DKEY)==="1"||now>=DEADLINE1)return;
+    showDone(mine);return;
+  }
+  if(ls(DKEY)==="1"||now>=DEADLINE1)return;
   showOptions();
   fetch(API+"/status").then(function(r){return r.json()}).then(function(d){
-    if(d&&d.closed&&!ls(KEY))showClosed();
+    if(d&&d.closed&&!ls(KEY)){card.hidden=true;}
     else if(d&&d.voted&&!ls(KEY))showDone(null);
   }).catch(function(){});
 })();
