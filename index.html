@@ -703,7 +703,11 @@ const SKIN_DATA={
     {id:"legend_cow",name:"伝説牛",attack:0,speed:3,passive:0},
     {id:"hell_reward",name:"ヘル報酬",attack:0,speed:1,passive:0}
   ],
-  5:[{id:"greatsword_penguin",name:"大剣ペンギン",attack:1,speed:0,passive:0}],
+  5:[
+    {id:"color_penguin",name:"カラーペンギン",attack:1.5,speed:1.5,passive:0},
+    {id:"legend_penguin",name:"伝説ペンギン",attack:0.75,speed:0.75,passive:0},
+    {id:"greatsword_penguin",name:"欠片ペンギン",attack:1,speed:0,passive:0}
+  ],
   1:[
     {id:"pig_singer",name:"豚シンガー",attack:0,speed:0,passive:16},
     {id:"pig_base",name:"豚母体",attack:0,speed:0,passive:8}
@@ -728,7 +732,8 @@ try{const a=Number(localStorage.getItem("steam_era_v1"));if([0,8,10,12,14,16].in
 const EXCLUSIVE_SKIN_GROUPS={
   9:[["sentai_base","sentai_color"]],
   1:[["pig_singer","pig_base"]],
-  4:[["color_cow","legend_cow"]]
+  4:[["color_cow","legend_cow"]],
+  5:[["legend_penguin","color_penguin"]]
 };
 function normalizeExclusiveSkins(i,arr,preferredId=null){
   let out=[...arr];
